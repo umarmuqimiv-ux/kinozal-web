@@ -57,17 +57,19 @@ export function HeroCarousel({
           transition={{ duration: 0.45 }}
           className="hero-media"
         >
-          <Image
-            src={`${publicUrl.replace(/\/$/, "")}/${item.backdropKey}`}
-            alt={item.title}
-            fill
-            priority
-            sizes="100vw"
-            unoptimized
-          />
+          {item.backdropKey && publicUrl ? (
+            <Image
+              src={`${publicUrl.replace(/\/$/, "")}/${item.backdropKey}`}
+              alt={item.title}
+              fill
+              priority
+              sizes="100vw"
+              unoptimized
+            />
+          ) : null}
         </motion.div>
       </AnimatePresence>
-      <div className="hero-overlay" />
+      <div className={`hero-overlay${item.backdropKey && publicUrl ? " has-image" : ""}`} />
       <motion.div
         key={`${item.id}-copy`}
         initial={{ opacity: 0, y: 24 }}
