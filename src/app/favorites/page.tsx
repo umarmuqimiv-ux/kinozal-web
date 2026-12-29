@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function FavoritesPage() {
   const session = await getSession();
-  if (!session) redirect("/login");
+  if (!session) redirect("/register");
   const favorites = await db.favorite.findMany({
     where: { userId: session.user.id },
     orderBy: { createdAt: "desc" },

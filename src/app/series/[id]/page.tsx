@@ -6,6 +6,8 @@ import { SeriesDetails } from "@/components/series-details";
 type Params = { params: Promise<{ id: string }> };
 
 export default async function SeriesPage({ params }: Params) {
+  const session = await getSession();
+  if (!session) redirect("/register");
   const { id } = await params;
   const series = await db.series.findUnique({
     where: { id },
@@ -28,7 +30,6 @@ export default async function SeriesPage({ params }: Params) {
     },
   });
   if (!series) redirect("/series");
-  const session = await getSession();
   const episodeIds = series.seasons.flatMap((season) =>
     season.episodes.map((episode) => episode.id),
   );

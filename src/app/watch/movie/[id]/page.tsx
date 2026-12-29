@@ -8,7 +8,7 @@ type Params = { params: Promise<{ id: string }> };
 
 export default async function MovieWatchPage({ params }: Params) {
   const session = await getSession();
-  if (!session) redirect("/login");
+  if (!session) redirect("/register");
   const { id } = await params;
   const [movie, progress, favorite] = await Promise.all([
     db.movie.findUnique({ where: { id } }),

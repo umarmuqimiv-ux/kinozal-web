@@ -1,7 +1,12 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
+import { getSession } from "@/lib/session";
 import { AuthForm } from "@/components/auth-form";
 
-export default function RegisterPage() {
+export default async function RegisterPage() {
+  const session = await getSession();
+  if (session) redirect("/");
+
   return (
     <main className="auth-page">
       <section className="auth-card">

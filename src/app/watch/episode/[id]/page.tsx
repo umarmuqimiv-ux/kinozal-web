@@ -8,7 +8,7 @@ type Params = { params: Promise<{ id: string }> };
 
 export default async function EpisodeWatchPage({ params }: Params) {
   const session = await getSession();
-  if (!session) redirect("/login");
+  if (!session) redirect("/register");
   const { id } = await params;
   const episode = await db.episode.findUnique({
     where: { id },

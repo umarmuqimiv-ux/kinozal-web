@@ -545,6 +545,42 @@ button:disabled { opacity: 0.5; cursor: not-allowed; }
 
 @keyframes pulse { 50% { opacity: 0.55; } }
 
+.empty-text { color: var(--muted); font-size: 16px; }
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  margin-top: 32px;
+}
+.pagination a {
+  padding: 10px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--text);
+  font-weight: 700;
+}
+.pagination span { color: var(--muted); font-weight: 600; }
+.page-skeleton-hero {
+  height: min(60vh, 480px);
+  border-radius: var(--hero-radius);
+  background: var(--panel);
+  animation: pulse 1.2s infinite;
+  margin-bottom: 32px;
+}
+.page-skeleton-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 18px;
+}
+.page-skeleton-card {
+  aspect-ratio: 2 / 3;
+  border-radius: var(--radius);
+  background: var(--panel);
+  animation: pulse 1.2s infinite;
+}
+
 @media (max-width: 900px) {
   .site-header { grid-template-columns: auto 1fr auto; gap: 12px; height: 64px; padding: 0 16px; }
   .desktop-nav { display: none; }

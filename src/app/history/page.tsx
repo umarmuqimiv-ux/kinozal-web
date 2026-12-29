@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 export default async function HistoryPage() {
   const session = await getSession();
-  if (!session) redirect("/login");
+  if (!session) redirect("/register");
   const history = await db.watchProgress.findMany({
     where: { userId: session.user.id },
     orderBy: { updatedAt: "desc" },

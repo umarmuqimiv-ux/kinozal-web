@@ -1,10 +1,11 @@
 import { createHash, randomBytes } from "node:crypto";
+import { cache } from "react";
 import { cookies } from "next/headers";
 import { jwtVerify, SignJWT } from "jose";
 import { db } from "@/lib/db";
 
 const COOKIE_NAME = "kinozal_session";
-const SESSION_DAYS = 7;
+const SESSION_DAYS = 30;
 
 function secret() {
   const value = process.env.SESSION_SECRET;
@@ -38,10 +39,11 @@ export async function createSession(userId: string) {
     sameSite: "lax",
     path: "/",
     expires: expiresAt,
+    maxAge: SESSION_DAYS * 86_400,
   });
 }
 
-export async function getSession() {
+export const getSession = cache(async () => {
   const cookieStore = await cookies();
   const jwt = cookieStore.get(COOKIE_NAME)?.value;
   if (!jwt) return null;
@@ -61,7 +63,7 @@ export async function getSession() {
   } catch {
     return null;
   }
-}
+});
 
 export async function destroySession() {
   const cookieStore = await cookies();

@@ -1,10 +1,13 @@
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
+import { getSession } from "@/lib/session";
 import { MediaCard } from "@/components/media-card";
 
 type Params = { params: Promise<{ id: string }> };
 
 export default async function CollectionPage({ params }: Params) {
+  const session = await getSession();
+  if (!session) redirect("/register");
   const { id } = await params;
   const collection = await db.collection.findUnique({
     where: { id },

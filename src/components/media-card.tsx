@@ -29,6 +29,7 @@ export function MediaCard({
           src={`${publicUrl.replace(/\/$/, "")}/${posterKey}`}
           alt={title}
           fill
+          loading="lazy"
           sizes="(max-width: 640px) 45vw, (max-width: 1024px) 24vw, 16vw"
           unoptimized
         />
