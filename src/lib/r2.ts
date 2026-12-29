@@ -17,8 +17,15 @@ function required(name: string) {
 }
 
 export function r2Config() {
+  const endpoint = process.env.R2_ENDPOINT?.trim();
+  const accountId = process.env.R2_ACCOUNT_ID?.trim() || "";
+  if (!endpoint && !accountId) {
+    throw new Error("R2_ENDPOINT yoki R2_ACCOUNT_ID muhit o'zgaruvchisi kerak");
+  }
   return {
-    accountId: required("R2_ACCOUNT_ID"),
+    accountId,
+    endpoint: endpoint || `https://${accountId}.r2.cloudflarestorage.com`,
+    region: process.env.R2_REGION?.trim() || "auto",
     accessKeyId: required("R2_ACCESS_KEY_ID"),
     secretAccessKey: required("R2_SECRET_ACCESS_KEY"),
     bucket: required("R2_BUCKET"),
@@ -29,8 +36,9 @@ export function r2Config() {
 export function r2Client() {
   const config = r2Config();
   return new S3Client({
-    region: "auto",
-    endpoint: `https://${config.accountId}.r2.cloudflarestorage.com`,
+    region: config.region,
+    endpoint: config.endpoint,
+    forcePathStyle: Boolean(process.env.R2_ENDPOINT?.trim()),
     credentials: {
       accessKeyId: config.accessKeyId,
       secretAccessKey: config.secretAccessKey,
