@@ -78,40 +78,76 @@ export function DirectUploader({ kind, accept, onUploaded }: Props) {
     setError("");
     const totalParts = Math.ceil(upload.file.size / CHUNK_SIZE);
 
+    let useProxy = false;
     try {
       for (let partNumber = 1; partNumber <= totalParts; partNumber += 1) {
         await waitIfPaused();
         if (cancelRef.current) return;
         if (upload.parts.has(partNumber)) continue;
 
-        const partResponse = await fetch("/api/admin/upload/part", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({
-            key: upload.key,
-            uploadId: upload.uploadId,
-            partNumber,
-          }),
-        });
-        const partData = (await partResponse.json()) as {
-          url?: string;
-          error?: string;
-        };
-        if (!partResponse.ok || !partData.url) {
-          throw new Error(partData.error ?? "Part URL olinmadi");
-        }
-
         const start = (partNumber - 1) * CHUNK_SIZE;
         const chunk = upload.file.slice(start, start + CHUNK_SIZE);
-        controllerRef.current = new AbortController();
-        const response = await fetch(partData.url, {
-          method: "PUT",
-          body: chunk,
-          signal: controllerRef.current.signal,
-        });
-        if (!response.ok) throw new Error(`Part ${partNumber} yuklanmadi`);
-        const etag = response.headers.get("etag");
-        if (!etag) throw new Error("R2 ETag javobi olinmadi");
+        setStatus(`Yuklanmoqda... (${partNumber}/${totalParts})`);
+
+        let etag: string | null = null;
+        if (!useProxy) {
+          const partResponse = await fetch("/api/admin/upload/part", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+              key: upload.key,
+              uploadId: upload.uploadId,
+              partNumber,
+            }),
+          });
+          const partData = (await partResponse.json()) as {
+            url?: string;
+            error?: string;
+          };
+          if (!partResponse.ok || !partData.url) {
+            throw new Error(partData.error ?? "Part URL olinmadi");
+          }
+
+          controllerRef.current = new AbortController();
+          try {
+            const response = await fetch(partData.url, {
+              method: "PUT",
+              body: chunk,
+              signal: controllerRef.current.signal,
+            });
+            if (!response.ok) throw new Error(`Part ${partNumber} yuklanmadi`);
+            etag = response.headers.get("etag");
+          } catch (directError) {
+            if (cancelRef.current) return;
+            // Direct CORS/ETag error — fall back to server proxy multipart upload
+            console.warn("Direct upload fallback to proxy:", directError);
+            useProxy = true;
+          }
+        }
+
+        if (!etag) {
+          controllerRef.current = new AbortController();
+          const params = new URLSearchParams({
+            key: upload.key,
+            uploadId: upload.uploadId,
+            partNumber: String(partNumber),
+          });
+          const proxyResponse = await fetch(`/api/admin/upload/proxy-part?${params.toString()}`, {
+            method: "POST",
+            headers: { "content-type": "application/octet-stream" },
+            body: chunk,
+            signal: controllerRef.current.signal,
+          });
+          const proxyData = (await proxyResponse.json()) as {
+            ETag?: string;
+            error?: string;
+          };
+          if (!proxyResponse.ok || !proxyData.ETag) {
+            throw new Error(proxyData.error ?? `Part ${partNumber} yuklanmadi`);
+          }
+          etag = proxyData.ETag;
+        }
+
         upload.parts.set(partNumber, {
           ETag: etag,
           PartNumber: partNumber,

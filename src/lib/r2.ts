@@ -95,6 +95,26 @@ export async function presignUploadPart(
   );
 }
 
+export async function uploadPartBuffer(
+  key: string,
+  uploadId: string,
+  partNumber: number,
+  body: Uint8Array,
+) {
+  const config = r2Config();
+  const response = await r2Client().send(
+    new UploadPartCommand({
+      Bucket: config.bucket,
+      Key: key,
+      UploadId: uploadId,
+      PartNumber: partNumber,
+      Body: body,
+    }),
+  );
+  if (!response.ETag) throw new Error("Storage ETag javobi olinmadi");
+  return response.ETag;
+}
+
 export async function completeMultipart(
   key: string,
   uploadId: string,
