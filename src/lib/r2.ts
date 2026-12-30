@@ -39,6 +39,8 @@ export function r2Client() {
     region: config.region,
     endpoint: config.endpoint,
     forcePathStyle: Boolean(process.env.R2_ENDPOINT?.trim()),
+    requestChecksumCalculation: "WHEN_REQUIRED",
+    responseChecksumValidation: "WHEN_REQUIRED",
     credentials: {
       accessKeyId: config.accessKeyId,
       secretAccessKey: config.secretAccessKey,
